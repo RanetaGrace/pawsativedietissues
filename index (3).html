@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dog Feeding Tracker</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #ffffff;
+      --text: #2c2a26;
+      --muted: #6b6560;
+      --accent: #c47a3a;
+      --accent-hover: #a8632b;
+      --border: #e8e2d9;
+      --success: #4a7c59;
+      --danger: #b54a3c;
+      --shadow: 0 2px 8px rgba(44, 42, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: var(--text);
+      transition: background 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--border);
+    }
+
+    .today-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .today-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .date-display {
+      text-align: center;
+    }
+
+    .day-name {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .full-date {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .is-today .day-name {
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .feedings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feeding-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .feeding-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .feeding-time {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .feeding-amount {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .feeding-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg);
+    }
+
+    .icon-btn.delete:hover {
+      color: var(--danger);
+      background: #fceeed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .summary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-around;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-item {
+      text-align: center;
+    }
+
+    .summary-value {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .summary-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Add / Edit Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 24px 20px 32px;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal h2 {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    /* Floating Add Button */
+    .fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(196, 122, 58, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .fab:hover {
+      background: var(--accent-hover);
+      transform: scale(1.05);
+    }
+
+    /* Week strip */
+    .week-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0 12px;
+      margin-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .week-day {
+      flex: 0 0 auto;
+      width: 52px;
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .week-day:hover {
+      background: var(--border);
+    }
+
+    .week-day.selected {
+      background: var(--accent);
+      color: white;
+    }
+
+    .week-day.selected .wd-name,
+    .week-day.selected .wd-num {
+      color: white;
+    }
+
+    .wd-name {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .wd-num {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .week-day.today .wd-num {
+      color: var(--accent);
+    }
+
+    .week-day.selected.today .wd-num {
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>🐶 Feedings</h1>
+      <div class="nav-controls">
+        <button class="nav-btn" id="prevDay" aria-label="Previous day">‹</button>
+        <button class="today-btn" id="goToday">Today</button>
+        <button class="nav-btn" id="nextDay" aria-label="Next day">›</button>
+      </div>
+    </div>
+    <div class="date-display" id="dateDisplay">
+      <div class="day-name" id="dayName">Monday</div>
+      <div class="full-date" id="fullDate">December 7, 2026</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="week-strip" id="weekStrip"></div>
+
+    <div class="summary" id="summary">
+      <div class="summary-item">
+        <div class="summary-value" id="totalFeedings">0</div>
+        <div class="summary-label">Feedings</div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-value" id="totalAmount">0</div>
+        <div class="summary-label">Total Amount</div>
+      </div>
+    </div>
+
+    <div class="section-title">Today's Feedings</div>
+    <div class="feedings-list" id="feedingsList">
+      <!-- Feedings will be rendered here -->
+    </div>
+  </main>
+
+  <button class="fab" id="addBtn" aria-label="Add feeding">+</button>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2 id="modalTitle">Add Feeding</h2>
+      <form id="feedingForm">
+        <div class="form-group">
+          <label for="feedingTime">Time</label>
+          <input type="time" id="feedingTime" required />
+        </div>
+        <div class="form-group">
+          <label for="feedingAmount">Amount</label>
+          <input type="text" id="feedingAmount" placeholder="e.g. 1 cup, 200g, ½ scoop" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Data Layer ----------
+    const STORAGE_KEY = 'dogFeedings';
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function getDateKey(date) {
+      return date.toISOString().slice(0, 10); // YYYY-MM-DD
+    }
+
+    function getFeedingsForDate(date) {
+      const data = loadData();
+      const key = getDateKey(date);
+      return data[key] || [];
+    }
+
+    function saveFeedingsForDate(date, feedings) {
+      const data = loadData();
+      const key = getDateKey(date);
+      if (feedings.length === 0) {
+        delete data[key];
+      } else {
+        data[key] = feedings;
+      }
+      saveData(data);
+    }
+
+    // ---------- State ----------
+    let currentDate = new Date();
+    currentDate.setHours(12, 0, 0, 0); // normalize to midday to avoid timezone edge cases
+    let editingId = null;
+
+    // ---------- Helpers ----------
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function formatTime(timeStr) {
+      // timeStr is "HH:MM" (24h)
+      const [h, m] = timeStr.split(':').map(Number);
+      const period = h >= 12 ? 'PM' : 'AM';
+      const hour12 = h % 12 || 12;
+      return `${hour12}:${m.toString().padStart(2, '0')} ${period}`;
+    }
+
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() &&
+             a.getMonth() === b.getMonth() &&
+             a.getDate() === b.getDate();
+    }
+
+    function isToday(date) {
+      return isSameDay(date, new Date());
+    }
+
+    // ---------- Rendering ----------
+    function renderHeader() {
+      const dayNameEl = document.getElementById('dayName');
+      const fullDateEl = document.getElementById('fullDate');
+      const dateDisplay = document.getElementById('dateDisplay');
+
+      dayNameEl.textContent = dayNames[currentDate.getDay()];
+      fullDateEl.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getDate()}, ${currentDate.getFullYear()}`;
+
+      if (isToday(currentDate)) {
+        dateDisplay.classList.add('is-today');
+      } else {
+        dateDisplay.classList.remove('is-today');
+      }
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById('weekStrip');
+      strip.innerHTML = '';
+
+      // Show 7 days centered around currentDate (3 before, current, 3 after)
+      const start = new Date(currentDate);
+      start.setDate(start.getDate() - 3);
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+
+        const el = document.createElement('div');
+        el.className = 'week-day';
+        if (isSameDay(d, currentDate)) el.classList.add('selected');
+        if (isToday(d)) el.classList.add('today');
+
+        el.innerHTML = `
+          <div class="wd-name">${shortDays[d.getDay()]}</div>
+          <div class="wd-num">${d.getDate()}</div>
+        `;
+        el.addEventListener('click', () => {
+          currentDate = new Date(d);
+          currentDate.setHours(12, 0, 0, 0);
+          render();
+        });
+        strip.appendChild(el);
+      }
+    }
+
+    function renderFeedings() {
+      const list = document.getElementById('feedingsList');
+      const feedings = getFeedingsForDate(currentDate);
+
+      // Sort by time
+      feedings.sort((a, b) => a.time.localeCompare(b.time));
+
+      // Summary
+      document.getElementById('totalFeedings').textContent = feedings.length;
+      const amounts = feedings.map(f => f.amount).filter(Boolean);
+      document.getElementById('totalAmount').textContent =
+        amounts.length ? (amounts.length === 1 ? amounts[0] : amounts.join(' + ')) : '—';
+
+      if (feedings.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size: 2.5rem;">🦴</div>
+            <p>No feedings logged yet.<br>Tap + to add one.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = feedings.map(f => `
+        <div class="feeding-card" data-id="${f.id}">
+          <div class="feeding-info">
+            <div class="feeding-time">${formatTime(f.time)}</div>
+            <div class="feeding-amount">${escapeHtml(f.amount)}</div>
+          </div>
+          <div class="feeding-actions">
+            <button class="icon-btn edit" data-id="${f.id}" title="Edit">✏️</button>
+            <button class="icon-btn delete" data-id="${f.id}" title="Delete">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Attach event listeners
+      list.querySelectorAll('.icon-btn.edit').forEach(btn => {
+        btn.addEventListener('click', () => openEdit(btn.dataset.id));
+      });
+      list.querySelectorAll('.icon-btn.delete').forEach(btn => {
+        btn.addEventListener('click', () => deleteFeeding(btn.dataset.id));
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function render() {
+      renderHeader();
+      renderWeekStrip();
+      renderFeedings();
+    }
+
+    // ---------- Modal ----------
+    function openAdd() {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = 'Add Feeding';
+      document.getElementById('feedingTime').value = getCurrentTimeString();
+      document.getElementById('feedingAmount').value = '';
+      document.getElementById('modal').classList.add('open');
+      document.getElementById('feedingAmount').focus();
+    }
+
+    function openEdit(id) {
+      const feedings = getFeedingsForDate(currentDate);
+      const feeding = feedings.find(f => f.id === id);
+      if (!feeding) return;
+
+      editingId = id;
+      document.getElementById('modalTitle').textContent = 'Edit Feeding';
+      document.getElementById('feedingTime').value = feeding.time;
+      document.getElementById('feedingAmount').value = feeding.amount;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      editingId = null;
+    }
+
+    function getCurrentTimeString() {
+      const now = new Date();
+      return `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    }
+
+    function saveFeeding(e) {
+      e.preventDefault();
+      const time = document.getElementById('feedingTime').value;
+      const amount = document.getElementById('feedingAmount').value.trim();
+
+      if (!time || !amount) return;
+
+      let feedings = getFeedingsForDate(currentDate);
+
+      if (editingId) {
+        feedings = feedings.map(f =>
+          f.id === editingId ? { ...f, time, amount } : f
+        );
+      } else {
+        feedings.push({
+          id: crypto.randomUUID(),
+          time,
+          amount
+        });
+      }
+
+      saveFeedingsForDate(currentDate, feedings);
+      closeModal();
+      render();
+    }
+
+    function deleteFeeding(id) {
+      if (!confirm('Delete this feeding?')) return;
+      let feedings = getFeedingsForDate(currentDate);
+      feedings = feedings.filter(f => f.id !== id);
+      saveFeedingsForDate(currentDate, feedings);
+      render();
+    }
+
+    // ---------- Event Listeners ----------
+    document.getElementById('prevDay').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() - 1);
+      render();
+    });
+
+    document.getElementById('nextDay').addEventListener('click', () => {
+      currentDate.setDate(currentDate.getDate() + 1);
+      render();
+    });
+
+    document.getElementById('goToday').addEventListener('click', () => {
+      currentDate = new Date();
+      currentDate.setHours(12, 0, 0, 0);
+      render();
+    });
+
+    document.getElementById('addBtn').addEventListener('click', openAdd);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    document.getElementById('feedingForm').addEventListener('submit', saveFeeding);
+
+    // Close modal on overlay click
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal')) closeModal();
+    });
+
+    // ---------- Init ----------
+    render();
+  </script>
+</body>
+</html>
